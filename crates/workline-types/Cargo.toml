@@ -1,0 +1,21 @@
+[package]
+name = "workline-types"
+description = "Shared domain types, API contracts, and pure business rules for Workline"
+version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+edition.workspace = true
+
+[features]
+default = []
+specta = ["dep:specta"]
+schemars = ["dep:schemars"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
+specta = { workspace = true, optional = true }
+schemars = { workspace = true, optional = true }

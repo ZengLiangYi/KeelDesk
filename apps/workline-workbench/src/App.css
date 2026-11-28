@@ -1,0 +1,77 @@
+/* Windows 11 workbench enhancements paired with shadcn/ui (radix-nova) */
+
+/* Keep scroll chaining contained inside nested Radix / table scrollports */
+[data-slot="scroll-area-viewport"],
+[data-slot="table-container"] {
+  overscroll-behavior: contain;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+/* Let sticky TableHeader anchor to Radix ScrollArea viewport rather than inner wrapper */
+[data-slot="scroll-area-viewport"] [data-slot="table-container"] {
+  overflow: visible;
+}
+
+/* Keep native date picker popup anchored to dark scheme */
+input[type="date"] {
+  color-scheme: dark;
+}
+
+/* Forced-colors-resilient underline indicator on line tabs (WCAG 1.4.1) */
+[data-slot="tabs-list"][data-variant="line"]
+  [role="tab"][aria-selected="true"]::after {
+  background: transparent;
+  block-size: 0;
+  border-block-end: 2px solid var(--primary);
+}
+
+/* Windows High Contrast (forced-colors) resilience rules */
+@media (forced-colors: active) {
+  [data-slot="card"],
+  [data-slot="badge"],
+  [data-slot="checkbox"] {
+    border: 1px solid ButtonBorder;
+  }
+
+  [data-slot="status-dot"] {
+    background-color: CanvasText;
+    outline: 1px solid ButtonBorder;
+  }
+
+  [data-slot="tabs-list"][data-variant="line"]
+    [role="tab"][aria-selected="true"]::after {
+    border-block-end-color: Highlight;
+  }
+}
+
+/* Reduced motion: clamp transitions and animations cleanly */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Legacy fallback when standard scrollbar-color is unavailable */
+@supports not (scrollbar-color: auto) {
+  [data-slot="scroll-area-viewport"]::-webkit-scrollbar,
+  [data-slot="table-container"]::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  [data-slot="scroll-area-viewport"]::-webkit-scrollbar-thumb,
+  [data-slot="table-container"]::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+  }
+
+  [data-slot="scroll-area-viewport"]::-webkit-scrollbar-track,
+  [data-slot="table-container"]::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+}

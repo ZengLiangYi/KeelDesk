@@ -1,0 +1,58 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    mem_limit: 160m
+    command:
+      [
+        "postgres",
+        "-c",
+        "shared_buffers=48MB",
+        "-c",
+        "work_mem=4MB",
+        "-c",
+        "maintenance_work_mem=32MB",
+        "-c",
+        "max_connections=20",
+        "-c",
+        "effective_cache_size=128MB",
+      ]
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-workline}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+      POSTGRES_DB: ${POSTGRES_DB:-workline}
+    volumes:
+      - workline_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U $${POSTGRES_USER:-workline} -d $${POSTGRES_DB:-workline}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  workline-server:
+    build:
+      context: ${WORKLINE_BUILD_CONTEXT:-../..}
+      dockerfile: services/workline-server/Dockerfile
+      args:
+        CRATES_MIRROR: ${CRATES_MIRROR:-}
+        DEBIAN_MIRROR: ${DEBIAN_MIRROR:-}
+    restart: unless-stopped
+    mem_limit: 128m
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8310:8310"
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?required}
+      WORKLINE_API_TOKEN: ${WORKLINE_API_TOKEN:?required}
+      WORKLINE_BIND_ADDR: 0.0.0.0:8310
+      WORKLINE_STATIC_DIR: /app/static
+      PG_MAX_CONNECTIONS: ${PG_MAX_CONNECTIONS:-10}
+
+volumes:
+  workline_pgdata:

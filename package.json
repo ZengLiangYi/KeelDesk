@@ -30,9 +30,9 @@
   "packageManager": "pnpm@10.23.0",
   "scripts": {
     "dev": "pnpm --filter @keeldesk/env-workbench dev",
-    "bindings": "cargo run -p keeldesk --bin export-bindings",
-    "typecheck": "pnpm --filter @keeldesk/react typecheck && pnpm --filter @keeldesk/env-workbench typecheck",
-    "build": "pnpm bindings && pnpm --filter @keeldesk/react build && pnpm --filter @keeldesk/env-workbench build",
+    "bindings": "cargo run -p keeldesk --bin export-bindings && cargo run -p workline-workbench --bin export-workline-bindings",
+    "typecheck": "pnpm --filter @keeldesk/react typecheck && pnpm --filter @keeldesk/workline-client typecheck && pnpm --filter @keeldesk/env-workbench typecheck && pnpm --filter @keeldesk/workline-workbench typecheck",
+    "build": "pnpm bindings && pnpm --filter @keeldesk/react build && pnpm --filter @keeldesk/workline-client build && pnpm --filter @keeldesk/env-workbench build && pnpm --filter @keeldesk/workline-workbench build",
     "preview": "pnpm --filter @keeldesk/env-workbench preview",
     "fmt:rust": "cargo fmt --all",
     "lint:rust": "cargo clippy --workspace --all-targets -- -D warnings",

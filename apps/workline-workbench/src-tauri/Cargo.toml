@@ -1,0 +1,55 @@
+[package]
+name = "workline-workbench"
+description = "Native Windows 11 KeelDesk Workline desktop host and local MCP server"
+version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "../../../README.md"
+edition.workspace = true
+default-run = "workline-workbench"
+autobins = false
+
+[[bin]]
+name = "workline-workbench"
+path = "src/main.rs"
+
+[[bin]]
+name = "export-workline-bindings"
+path = "src/bin/export-workline-bindings.rs"
+
+[lib]
+name = "workline_workbench_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { workspace = true }
+
+[dependencies]
+keeldesk-core = { path = "../../../crates/keeldesk-core" }
+tauri-plugin-keeldesk = { path = "../../../crates/tauri-plugin-keeldesk" }
+workline-types = { path = "../../../crates/workline-types", features = ["specta", "schemars"] }
+tauri = { workspace = true, features = ["tray-icon"] }
+tauri-plugin-opener = { workspace = true }
+tauri-plugin-single-instance = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+specta = { workspace = true }
+specta-typescript = { workspace = true }
+tauri-specta = { workspace = true }
+rmcp = { workspace = true }
+reqwest = { workspace = true }
+tokio = { workspace = true }
+chrono = { workspace = true }
+schemars = { workspace = true }
+uuid = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true, features = [
+  "Win32_Foundation",
+  "Win32_Graphics_Dwm",
+] }
+
+[dev-dependencies]
+workline-server = { path = "../../../services/workline-server" }
+axum = { workspace = true }

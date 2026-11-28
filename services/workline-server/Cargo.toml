@@ -1,0 +1,42 @@
+[package]
+name = "workline-server"
+description = "Self-hosted Workline HTTP API server and PostgreSQL persistence spine"
+version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+edition.workspace = true
+
+[lib]
+name = "workline_server"
+path = "src/lib.rs"
+
+[[bin]]
+name = "workline-server"
+path = "src/main.rs"
+
+[dependencies]
+workline-types = { path = "../../crates/workline-types" }
+axum = { workspace = true }
+tokio = { workspace = true, features = ["signal"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
+http = { workspace = true }
+sqlx = { version = "0.8", default-features = false, features = [
+  "runtime-tokio",
+  "tls-rustls",
+  "postgres",
+  "uuid",
+  "chrono",
+  "json",
+  "migrate",
+  "macros",
+] }
+tower-http = { version = "0.6", features = ["fs", "cors", "trace"] }
+subtle = "2"
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"

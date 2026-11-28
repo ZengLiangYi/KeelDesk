@@ -7,7 +7,10 @@ pub mod types;
 pub(crate) mod win32_env;
 pub mod win_odr;
 
-pub use config::KeelConfig;
+pub use config::{
+    KeelConfig, DEFAULT_APPROVAL_TIMEOUT_SECS, DEFAULT_KEEL_MCP_INSTRUCTIONS,
+    DEFAULT_KEEL_MCP_PATH, DEFAULT_KEEL_MCP_PORT, KEEL_MCP_PORT_ENV,
+};
 pub use devtools::{
     McpLatencyBreakdown, McpProtocolTraceEntry, McpProtocolTraceStore, McpTraceApprovalOutcome,
     McpTraceDirection, McpTraceStatus, McpTraceTransport, NewProtocolTrace,

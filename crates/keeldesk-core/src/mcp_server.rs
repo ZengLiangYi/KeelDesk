@@ -40,8 +40,8 @@ const MAX_RECENT_CALL_LOGS: usize = 32;
 const MAX_ACTIVE_SESSIONS: usize = 64;
 const MAX_PENDING_INIT_META: usize = 32;
 const PENDING_INIT_META_TTL: Duration = Duration::from_secs(10);
-pub(crate) const KEEL_MCP_INSTRUCTIONS: &str =
-    "KeelDesk Windows 11 local desktop MCP spine. Use `keel_ping` to verify connectivity.";
+#[allow(dead_code)]
+pub(crate) const KEEL_MCP_INSTRUCTIONS: &str = crate::config::DEFAULT_KEEL_MCP_INSTRUCTIONS;
 
 pub type SnapshotNotifier = Arc<dyn Fn(KeelRuntimeSnapshot) + Send + Sync>;
 pub type ApprovalNotifier = Arc<dyn Fn(PendingToolApproval) + Send + Sync>;
@@ -877,7 +877,7 @@ impl ServerHandler for KeelMcpServer {
 
         ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
             .with_server_info(server_info)
-            .with_instructions(KEEL_MCP_INSTRUCTIONS)
+            .with_instructions(self.shared.config.instructions.clone())
     }
 
     async fn initialize(

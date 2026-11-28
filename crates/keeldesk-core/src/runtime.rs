@@ -89,10 +89,13 @@ impl KeelRuntime {
         } = options;
 
         let (extra_router, extra_descriptors) = registry.into_parts();
-        let mut all_descriptors = KeelMcpServer::builtin_tool_descriptors();
-        all_descriptors.extend(extra_descriptors);
-
-        let full_router = KeelMcpServer::merged_tool_router(extra_router);
+        let (full_router, all_descriptors) = if config.include_builtin_ping {
+            let mut all_descriptors = KeelMcpServer::builtin_tool_descriptors();
+            all_descriptors.extend(extra_descriptors);
+            (KeelMcpServer::merged_tool_router(extra_router), all_descriptors)
+        } else {
+            (extra_router, extra_descriptors)
+        };
         let mcp_tools = full_router.list_all();
 
         let trace_store = Arc::new(McpProtocolTraceStore::new(
@@ -1433,6 +1436,78 @@ mod tests {
         );
         assert_eq!(denied_trace.status, McpTraceStatus::Blocked);
         assert_eq!(denied_trace.latency.execution_ms, 0);
+
+        let _ = client.cancel().await;
+        runtime.shutdown();
+    }
+
+    #[tokio::test]
+    async fn custom_config_propagates_to_snapshot_initialize_get_info_and_odr_manifest() {
+        use rmcp::ServerHandler;
+
+        // Reserve an ephemeral port and release it so we can exercise `.with_port(port)`.
+        let probe_listener = std::net::TcpListener::bind("127.0.0.1:0")
+            .expect("should bind ephemeral loopback port");
+        let chosen_port = probe_listener
+            .local_addr()
+            .expect("should read local addr")
+            .port();
+        drop(probe_listener);
+
+        let custom_instructions =
+            "Custom KeelDesk app spine instructions for integration verification.";
+        let config = KeelConfig::ephemeral_for_test()
+            .with_port(chosen_port)
+            .with_mcp_path("/custom-mcp")
+            .with_server_name("custom-keel-app")
+            .with_instructions(custom_instructions);
+
+        let runtime = KeelRuntime::start_headless(config, KeelToolRegistry::new());
+        let snap = runtime.wait_until_ready(Duration::from_secs(3)).await;
+        assert_eq!(snap.status, KeelServerStatus::Running);
+        assert_eq!(snap.bound_port, chosen_port);
+        assert_eq!(snap.server_name, "custom-keel-app");
+        assert_eq!(
+            snap.endpoint_url,
+            format!("http://127.0.0.1:{chosen_port}/custom-mcp")
+        );
+
+        // Verify ServerHandler::get_info() directly.
+        let direct_server = KeelMcpServer::new(runtime.shared.clone(), Default::default());
+        let direct_info = direct_server.get_info();
+        assert_eq!(direct_info.server_info.name, "custom-keel-app");
+        assert_eq!(
+            direct_info.instructions.as_deref(),
+            Some(custom_instructions)
+        );
+
+        // Verify MCP initialize handshake over HTTP returns custom server_name and instructions.
+        let client = connect_test_mcp_client(&snap.endpoint_url).await;
+        let peer_info = client
+            .peer_info()
+            .expect("MCP initialize result should be populated on client");
+        assert_eq!(
+            peer_info
+                .server_info
+                .as_ref()
+                .expect("server_info should be present")
+                .name,
+            "custom-keel-app"
+        );
+        assert_eq!(
+            peer_info.instructions.as_deref(),
+            Some(custom_instructions)
+        );
+
+        // Verify Windows 11 ODR manifest uses configured server_name and instructions.
+        let odr = runtime.odr_status().await;
+        let manifest: serde_json::Value =
+            serde_json::from_str(&odr.manifest_json).expect("manifest JSON must parse");
+        assert_eq!(manifest["name"], "custom-keel-app");
+        assert_eq!(
+            manifest["_meta"]["com.microsoft.windows"]["static_responses"]["initialize"]["instructions"],
+            custom_instructions
+        );
 
         let _ = client.cancel().await;
         runtime.shutdown();

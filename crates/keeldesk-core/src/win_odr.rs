@@ -13,7 +13,7 @@ use serde_json::{json, Value};
 use tokio::process::Command;
 
 use super::{
-    mcp_server::{KeelSharedState, KEEL_MCP_INSTRUCTIONS},
+    mcp_server::KeelSharedState,
     win32_env::{
         build_merged_windows_path, decode_cli_bytes, new_hidden_std_command,
         resolve_executable_in_path, Win11OdrHostProfile,
@@ -99,6 +99,7 @@ pub(crate) fn default_manifest_path() -> PathBuf {
 pub(crate) fn build_keel_odr_manifest_value(
     server_name: &str,
     server_version: &str,
+    instructions: &str,
     endpoint_url: &str,
     mcp_tools: &[Tool],
 ) -> Value {
@@ -148,7 +149,7 @@ pub(crate) fn build_keel_odr_manifest_value(
                             "name": server_name,
                             "version": server_version
                         },
-                        "instructions": KEEL_MCP_INSTRUCTIONS
+                        "instructions": instructions
                     },
                     "tools/list": {
                         "tools": tools_json
@@ -250,6 +251,7 @@ pub(crate) async fn probe_odr_status(shared: &KeelSharedState) -> OdrStatusRepor
     let manifest_val = build_keel_odr_manifest_value(
         &server_name,
         &server_version,
+        &shared.config.instructions,
         &endpoint_url,
         shared.mcp_tools(),
     );
@@ -418,6 +420,7 @@ pub(crate) async fn export_manifest(
     let manifest_val = build_keel_odr_manifest_value(
         &shared.config.server_name,
         &shared.config.server_version,
+        &shared.config.instructions,
         &endpoint_url,
         shared.mcp_tools(),
     );
@@ -459,6 +462,7 @@ pub(crate) async fn register_with_odr(
     let manifest_val = build_keel_odr_manifest_value(
         &shared.config.server_name,
         &shared.config.server_version,
+        &shared.config.instructions,
         &endpoint_url,
         shared.mcp_tools(),
     );

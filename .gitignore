@@ -16,6 +16,9 @@ dist
 dist-ssr
 *.tsbuildinfo
 *.local
+.env
+.env.*
+!.env.example
 .playwright-mcp/
 
 # Editor directories and files
